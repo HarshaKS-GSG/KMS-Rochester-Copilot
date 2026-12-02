@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <meta name="description" content="Get clear, source-grounded answers from your connected knowledge sources." />
+  <title>Knowledge-Management-System-Copilot</title>
+  <link rel="stylesheet" href="index.css">
+  <script src="https://unpkg.com/botframework-webchat@4.18.0/dist/webchat.js"></script>
+  <script src="https://unpkg.com/@azure/msal-browser@4.13.1/lib/msal-browser.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@microsoft/agents-copilotstudio-client": "https://unpkg.com/@microsoft/agents-copilotstudio-client@1.9.1/dist/src/browser.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="login-card">
+      <a class="brand login-brand" href="#" aria-label="Knowledge-Management-System-Copilot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 6.2C9.8 4.8 7.1 4.3 4 4.7v13c3.1-.4 5.8.1 8 1.5m0-13c2.2-1.4 4.9-1.9 8-1.5v13c-3.1-.4-5.8.1-8 1.5m0-13v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Knowledge-Management-System-Rochester</strong>
+          <span>Knowledge, made useful</span>
+        </span>
+      </a>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR KNOWLEDGE ASSISTANT</div>
+      <h1 id="login-title">Answers from<br><span> ROCHESTER</span> knowledge you trust.</h1>
+      <p class="login-copy">Sign in with your Microsoft work account to ask questions and get clear answers grounded in your organization’s connected knowledge.</p>
+      
+      <button id="microsoft-login" class="microsoft-login-button" type="button" disabled>
+        <svg viewBox="0 0 23 23" aria-hidden="true">
+          <path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M12 1h10v10H12z"/>
+          <path fill="#00a4ef" d="M1 12h10v10H1z"/><path fill="#ffb900" d="M12 12h10v10H12z"/>
+        </svg>
+        <span>Sign in with Microsoft</span>
+      </button>
+      <p id="login-status" class="login-status" role="status" aria-live="polite">Use your organization account to continue.</p>
+      <div class="login-security">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Your account is protected by Microsoft sign-in.
+      </div>
+    </div>
+  </main>
+  <main id="app-shell" class="app-shell" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Knowledge-Management-System-Copilot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 13.2v-1.1a7.5 7.5 0 0 1 15 0v1.1M4.5 13.2H7a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 7 19.2H6a1.5 1.5 0 0 1-1.5-1.5v-4.5Zm15 0H17a1.5 1.5 0 0 0-1.5 1.5v3a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Knowledge-Management-System-Copilot</strong>
+          <span>Knowledge, made useful</span>
+        </span>
+      </a>
+      <div class="account-menu">
+        <button id="account-button" class="topbar-note account-button" type="button" aria-label="Account options" aria-haspopup="true" aria-expanded="false" aria-controls="account-dropdown" disabled>
+          <span class="user-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M4.5 16.5a5.5 5.5 0 0 1 11 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span id="logged-in-user" class="user-name" aria-live="polite">Signing in…</span>
+          <svg class="account-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="account-dropdown" class="account-dropdown" role="menu" hidden>
+          <span class="account-dropdown-label">SIGNED IN AS</span>
+          <span id="account-email" class="account-email"></span>
+          <button id="logout-button" class="logout-button" type="button" role="menuitem">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 4H4.8A1.8 1.8 0 0 0 3 5.8v8.4A1.8 1.8 0 0 0 4.8 16H8m3-3 3-3-3-3m3 3H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Knowledge assistant">
+      <aside class="welcome-panel">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR KNOWLEDGE ASSISTANT</div>
+        <h1>Knowledge at<br><span>your fingertips.</span></h1>
+        <p class="welcome-copy">Ask a question to get a clear response based on connected knowledge sources. When the sources don’t have enough information, the assistant will say so.</p>
+
+        <div class="support-highlights" aria-label="Knowledge assistant features">
+          <div class="highlight-card">
+            <span class="highlight-icon icon-spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" fill="currentColor"/></svg>
+            </span>
+            <span><strong>Knowledge-grounded</strong><small>Answers based on connected sources</small></span>
+          </div>
+          <div class="highlight-card">
+            <span class="highlight-icon icon-clock" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>References when available</strong><small>See where an answer came from</small></span>
+          </div>
+          <div class="highlight-card">
+            <span class="highlight-icon icon-shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5.5 5.7v4.7c0 4.1 2.8 7.3 6.5 8.9 3.7-1.6 6.5-4.8 6.5-8.9V5.7L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9.2 11.6 1.8 1.8 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>Clear, never guessed</strong><small>Know when the sources fall short</small></span>
+          </div>
+        </div>
+
+        <div class="availability">
+          <span class="availability-orb" aria-hidden="true"><span></span></span>
+          <span><strong>Knowledge assistant</strong><small id="assistant-status" aria-live="polite">Getting things ready…</small></span>
+        </div>
+      </aside>
+
+      <section class="chat-card" aria-label="Chat with the knowledge assistant">
+        <div class="chat-card-header">
+          <div class="assistant-avatar" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 6.5c-2.1-1.3-4.7-1.8-8-1.5v14c3.3-.3 5.9.2 8 1.5m0-14c2.1-1.3 4.7-1.8 8-1.5v14c-3.3-.3-5.9.2-8 1.5m0-14v14" transform="translate(-4 0)" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="chat-heading">
+            <strong>Knowledge Assistant</strong>
+            <span><i class="online-dot"></i><span id="chat-status">Preparing your chat</span></span>
+          </div>
+          <span class="chat-header-badge" aria-label="Secure chat">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span>Secure</span>
+          </span>
+          <button id="new-chat" class="new-chat-button" type="button" disabled>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>New chat</span>
+          </button>
+          <button id="maximize-chat" class="maximize-chat-button" type="button" aria-label="Maximize chat" aria-pressed="false" title="Maximize chat">
+            <svg class="maximize-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="restore-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3v4H3m10-4v4h4M3 13h4v4m10-4h-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div id="chat-error" class="chat-error" role="alert" hidden>
+          <strong>We couldn’t start the chat.</strong>
+          <span>We tried restarting the chat. Select New chat to try again, or check your connection.</span>
+        </div>
+        <div id="webchat" role="main" aria-label="Knowledge assistant conversation"></div>
+        <div class="chat-card-footer">
+          <span class="footer-lock" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </span>
+          Please don’t share your password or sensitive information.
+        </div>
+      </section>
+    </section>
+    <footer class="page-footer"><span>Knowledge-Management-System-Copilot</span><span class="footer-separator">•</span><span>Grounded answers. Clear sources. No guessing.</span></footer>
+  </main>
+  <script type="module" src="index.js"></script>
+</body>
+</html>
